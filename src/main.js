@@ -4,11 +4,12 @@ import * as uiCarte from "./ui/carte.js";
 import * as uiPanier from "./ui/panier.js";
 import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
+import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 
 let plats = [];
 const stocks = new Map();
 let platsRecherche = null;
-const panier = creerPanier();
+const panier = creerPanier(chargerPanier());
 
 function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
@@ -27,6 +28,7 @@ function rafraichirPanier() {
     panier.total(),
     panier.nombreArticles(),
   );
+  sauvegarderPanier(panier.lignes());
 }
 
 uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
@@ -99,7 +101,6 @@ uiCarte.champRecherche.addEventListener("input", async () => {
   }
 });
 
-// Un seul écouteur sur toute la liste (délégation d'événements)
 uiCarte.liste.addEventListener("click", (evenement) => {
   const bouton = evenement.target.closest("button[data-id]");
   if (!bouton) {
@@ -111,7 +112,6 @@ uiCarte.liste.addEventListener("click", (evenement) => {
   rafraichirPanier();
 });
 
-// Les boutons + / − / ✕ du panier (délégation avec data-action)
 uiPanier.listeLignes.addEventListener("click", (evenement) => {
   const bouton = evenement.target.closest("button[data-action]");
   if (!bouton) {
