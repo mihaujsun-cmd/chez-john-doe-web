@@ -64,13 +64,17 @@ function lireCorps(req) {
 
 function validerCommande(c) {
   const erreurs = [];
-  if (typeof c.client !== "string" || c.client.trim() === "") erreurs.push("client : obligatoire");
-  if (!Array.isArray(c.lignes) || c.lignes.length === 0) erreurs.push("lignes : au moins une ligne");
+  if (typeof c.client !== "string" || c.client.trim() === "")
+    erreurs.push("client : obligatoire");
+  if (!Array.isArray(c.lignes) || c.lignes.length === 0)
+    erreurs.push("lignes : au moins une ligne");
   for (const [i, l] of (Array.isArray(c.lignes) ? c.lignes : []).entries()) {
     const plat = plats.find((p) => p.id === l.platId);
     if (!plat) erreurs.push(`lignes[${i}] : plat inconnu (${l.platId})`);
-    else if (!plat.disponible) erreurs.push(`lignes[${i}] : ${plat.nom} n'est pas disponible`);
-    if (!Number.isInteger(l.quantite) || l.quantite < 1) erreurs.push(`lignes[${i}] : quantité invalide`);
+    else if (!plat.disponible)
+      erreurs.push(`lignes[${i}] : ${plat.nom} n'est pas disponible`);
+    if (!Number.isInteger(l.quantite) || l.quantite < 1)
+      erreurs.push(`lignes[${i}] : quantité invalide`);
   }
   return erreurs;
 }
@@ -82,8 +86,15 @@ async function traiter(req, res) {
   const [, ressource, id] = morceaux;
 
   if (req.method === "OPTIONS") return envoyer(res, 204, "");
-  if (chemin === "" || chemin === "/api") return envoyer(res, 200, `Serveur Chez John Doe\n${ROUTES}\n`, "text/plain; charset=utf-8");
-  if (morceaux[0] !== "api") return envoyer(res, 404, { erreur: "Route inconnue" });
+  if (chemin === "" || chemin === "/api")
+    return envoyer(
+      res,
+      200,
+      `Serveur Chez John Doe\n${ROUTES}\n`,
+      "text/plain; charset=utf-8",
+    );
+  if (morceaux[0] !== "api")
+    return envoyer(res, 404, { erreur: "Route inconnue" });
 
   if (req.method === "POST" && ressource === "commandes" && !id) {
     let corps;
@@ -93,20 +104,31 @@ async function traiter(req, res) {
       return envoyer(res, 400, { erreur: e.message });
     }
     const erreurs = validerCommande(corps);
-    if (erreurs.length) return plusTard(res, 300, () => envoyer(res, 400, { erreur: "Commande invalide", details: erreurs }));
-    const commande = { id: 200 + nouvellesCommandes.length + 1, client: corps.client.trim(), lignes: corps.lignes, statut: "en_attente" };
+    if (erreurs.length)
+      return plusTard(res, 300, () =>
+        envoyer(res, 400, { erreur: "Commande invalide", details: erreurs }),
+      );
+    const commande = {
+      id: 200 + nouvellesCommandes.length + 1,
+      client: corps.client.trim(),
+      lignes: corps.lignes,
+      statut: "en_attente",
+    };
     nouvellesCommandes.push(commande);
     return plusTard(res, 300, () => envoyer(res, 201, commande));
   }
 
-  if (req.method !== "GET") return envoyer(res, 405, { erreur: "Méthode non autorisée" });
+  if (req.method !== "GET")
+    return envoyer(res, 405, { erreur: "Méthode non autorisée" });
 
   switch (ressource) {
     case "plats":
       if (!id) return plusTard(res, 300, () => envoyer(res, 200, plats));
       return plusTard(res, 300, () => {
         const plat = plats.find((p) => p.id === id.toUpperCase());
-        plat ? envoyer(res, 200, plat) : envoyer(res, 404, { erreur: `Plat ${id} introuvable` });
+        plat
+          ? envoyer(res, 200, plat)
+          : envoyer(res, 404, { erreur: `Plat ${id} introuvable` });
       });
 
     case "commandes": {
@@ -114,21 +136,28 @@ async function traiter(req, res) {
       if (!id) return plusTard(res, 300, () => envoyer(res, 200, toutes));
       return plusTard(res, 300, () => {
         const commande = toutes.find((c) => c.id === Number(id));
-        commande ? envoyer(res, 200, commande) : envoyer(res, 404, { erreur: `Commande ${id} introuvable` });
+        commande
+          ? envoyer(res, 200, commande)
+          : envoyer(res, 404, { erreur: `Commande ${id} introuvable` });
       });
     }
 
     case "stock":
       return plusTard(res, 800, () => {
         const plat = plats.find((p) => p.id === String(id).toUpperCase());
-        if (!plat) return envoyer(res, 404, { erreur: `Plat ${id} introuvable` });
-        const quantite = plat.disponible ? (plat.id.charCodeAt(2) * 7) % 25 + 3 : 0;
+        if (!plat)
+          return envoyer(res, 404, { erreur: `Plat ${id} introuvable` });
+        const quantite = plat.disponible
+          ? ((plat.id.charCodeAt(2) * 7) % 25) + 3
+          : 0;
         envoyer(res, 200, { platId: plat.id, quantite });
       });
 
     case "lent": {
       const ms = Math.min(Number(url.searchParams.get("ms")) || 3000, 60000);
-      return plusTard(res, ms, () => envoyer(res, 200, { message: `Réponse après ${ms} ms` }));
+      return plusTard(res, ms, () =>
+        envoyer(res, 200, { message: `Réponse après ${ms} ms` }),
+      );
     }
 
     case "instable": {
@@ -137,29 +166,48 @@ async function traiter(req, res) {
       const deja = compteursInstables.get(cle) || 0;
       if (deja < echecs) {
         compteursInstables.set(cle, deja + 1);
-        return plusTard(res, 200, () => envoyer(res, 503, { erreur: `Service indisponible (échec ${deja + 1} sur ${echecs})` }));
+        return plusTard(res, 200, () =>
+          envoyer(res, 503, {
+            erreur: `Service indisponible (échec ${deja + 1} sur ${echecs})`,
+          }),
+        );
       }
       compteursInstables.delete(cle); // on repart de zéro pour le prochain essai
-      return plusTard(res, 200, () => envoyer(res, 200, { message: `Réussi après ${echecs} échec(s)` }));
+      return plusTard(res, 200, () =>
+        envoyer(res, 200, { message: `Réussi après ${echecs} échec(s)` }),
+      );
     }
 
     case "aleatoire":
       return plusTard(res, 200, () =>
-        Math.random() < 0.5 ? envoyer(res, 503, { erreur: "Service indisponible, réessayez" }) : envoyer(res, 200, { message: "OK" }),
+        Math.random() < 0.5
+          ? envoyer(res, 503, { erreur: "Service indisponible, réessayez" })
+          : envoyer(res, 200, { message: "OK" }),
       );
 
     case "recherche": {
       const q = sansAccents(url.searchParams.get("q") || "");
       const ms = q.length <= 1 ? 1500 : q.length === 2 ? 900 : 300;
-      const resultats = plats.filter((p) => sansAccents(p.nom).includes(q)).map(({ id: platId, nom, prix }) => ({ id: platId, nom, prix }));
+      const resultats = plats
+        .filter((p) => sansAccents(p.nom).includes(q))
+        .map(({ id: platId, nom, prix }) => ({ id: platId, nom, prix }));
       return plusTard(res, ms, () => envoyer(res, 200, { q, resultats }));
     }
 
     case "erreur":
-      return plusTard(res, 200, () => envoyer(res, 500, { erreur: "Erreur interne du serveur" }));
+      return plusTard(res, 200, () =>
+        envoyer(res, 500, { erreur: "Erreur interne du serveur" }),
+      );
 
     case "pas-du-json":
-      return plusTard(res, 200, () => envoyer(res, 200, "<html><body>Maintenance en cours</body></html>", "text/html; charset=utf-8"));
+      return plusTard(res, 200, () =>
+        envoyer(
+          res,
+          200,
+          "<html><body>Maintenance en cours</body></html>",
+          "text/html; charset=utf-8",
+        ),
+      );
 
     default:
       return envoyer(res, 404, { erreur: "Route inconnue" });
@@ -171,8 +219,14 @@ const serveur = http.createServer((req, res) => {
   console.log(`[${heure()}] → ${req.method} ${req.url}`);
   res.on("close", () => {
     const duree = Date.now() - debut;
-    if (res.writableFinished) console.log(`[${heure()}] ← ${res.statusCode} ${req.method} ${req.url} (${duree} ms)`);
-    else console.log(`[${heure()}] ⛔ ${req.method} ${req.url} annulée par le client après ${duree} ms`);
+    if (res.writableFinished)
+      console.log(
+        `[${heure()}] ← ${res.statusCode} ${req.method} ${req.url} (${duree} ms)`,
+      );
+    else
+      console.log(
+        `[${heure()}] ⛔ ${req.method} ${req.url} annulée par le client après ${duree} ms`,
+      );
   });
   traiter(req, res).catch((e) => envoyer(res, 500, { erreur: e.message }));
 });

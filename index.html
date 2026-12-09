@@ -8,7 +8,9 @@
   <body>
     <header class="entete">
       <h1>🍲 Chez John Doe</h1>
-      <p class="entete__panier">Panier : <strong id="compteur-panier">0</strong> article(s)</p>
+      <p class="entete__panier">
+        Panier : <strong id="compteur-panier">0</strong> article(s)
+      </p>
     </header>
 
     <main class="page">
@@ -18,7 +20,12 @@
 
         <div class="outils">
           <!-- US-09 et US-10 -->
-          <input id="recherche" type="search" placeholder="Rechercher un plat…" autocomplete="off" />
+          <input
+            id="recherche"
+            type="search"
+            placeholder="Rechercher un plat…"
+            autocomplete="off"
+          />
 
           <!-- US-06 : les options sont ajoutées par JavaScript -->
           <select id="filtre-categorie" aria-label="Catégorie">
@@ -47,7 +54,9 @@
 
         <!-- US-12 : une <li class="ligne"> par plat du panier -->
         <ul id="lignes-panier" class="lignes-panier"></ul>
-        <p class="panier__total">Total : <strong id="total-panier">0 FCFA</strong></p>
+        <p class="panier__total">
+          Total : <strong id="total-panier">0 FCFA</strong>
+        </p>
 
         <!-- US-14 et US-15 -->
         <form id="form-commande" class="form-commande">
