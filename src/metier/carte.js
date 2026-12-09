@@ -27,3 +27,19 @@ export function formaterPrix(prix) {
 //   Pour les noms : a.nom.localeCompare(b.nom).
 //
 // export function trierPlats(plats, critere) { … }
+// Les catégories sans doublon : un Set ne garde chaque valeur qu'une fois.
+
+export function listerCategories(plats) {
+  const categories = new Set();
+  for (const plat of plats) {
+    categories.add(plat.categorie);
+  }
+  return [...categories];
+}
+
+export function filtrerParCategorie(plats, categorie) {
+  if (categorie === "toutes") {
+    return plats;
+  }
+  return plats.filter((plat) => plat.categorie === categorie);
+}

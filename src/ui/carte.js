@@ -57,3 +57,12 @@ export function effacerEtat() {
   zoneEtat.textContent = "";
   zoneEtat.classList.remove("etat--erreur");
 }
+
+export function remplirCategories(categories) {
+  for (const categorie of categories) {
+    const option = document.createElement("option");
+    option.value = categorie;
+    option.textContent = categorie;
+    selectCategorie.append(option);
+  }
+}

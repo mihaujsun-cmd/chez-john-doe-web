@@ -1,21 +1,33 @@
 import "./style.css";
 import { API, obtenirJSON } from "./api/client.js";
+import { listerCategories, filtrerParCategorie } from "./metier/carte.js";
 import * as uiCarte from "./ui/carte.js";
 
 let plats = [];
 
+function rafraichirCarte() {
+  const categorie = uiCarte.selectCategorie.value;
+  const filtres = filtrerParCategorie(plats, categorie);
+  uiCarte.afficherPlats(filtres);
+}
+
+uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
+
 async function chargerCarte() {
- uiCarte.afficherChargement();
+  uiCarte.afficherChargement();
   uiCarte.champRecherche.disabled = true; // pas de recherche tant que la carte n'est pas là
   try {
     plats = await obtenirJSON(`${API}/plats`);
     uiCarte.effacerEtat();
-    uiCarte.afficherPlats(plats);
+    if (uiCarte.selectCategorie.options.length === 1) {
+      uiCarte.remplirCategories(listerCategories(plats)); // une seule fois
+    }
+    rafraichirCarte();
   } catch {
     uiCarte.afficherErreur("Impossible de charger la carte.", chargerCarte);
   } finally {
     uiCarte.champRecherche.disabled = false; // exécuté dans tous les cas
-  };
+  }
 }
 
 chargerCarte();
