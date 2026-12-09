@@ -3,6 +3,7 @@ import { API, obtenirJSON } from "./api/client.js";
 import {
   listerCategories,
   filtrerParCategorie,
+  rechercherPlats,
   trierPlats,
 } from "./metier/carte.js";
 import * as uiCarte from "./ui/carte.js";
@@ -11,13 +12,18 @@ let plats = [];
 
 function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
+  const texte = uiCarte.champRecherche.value;
   const critere = uiCarte.selectTri.value;
-  const filtres = filtrerParCategorie(plats, categorie);
-  const tries = trierPlats(filtres, critere);
+
+  const parCategorie = filtrerParCategorie(plats, categorie);
+  const parRecherche = rechercherPlats(parCategorie, texte);
+  const tries = trierPlats(parRecherche, critere);
+
   uiCarte.afficherPlats(tries);
 }
 
 uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
+uiCarte.champRecherche.addEventListener("input", rafraichirCarte);
 uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 
 async function chargerCarte() {

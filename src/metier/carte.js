@@ -57,3 +57,11 @@ export function trierPlats(plats, critere) {
   }
   return copie;
 }
+
+export function rechercherPlats(plats, texte) {
+  const terme = texte.trim().toLowerCase();
+  if (terme === "") {
+    return plats;
+  }
+  return plats.filter((plat) => plat.nom.toLowerCase().includes(terme));
+}
