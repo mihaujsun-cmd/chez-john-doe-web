@@ -2,10 +2,12 @@ import "./style.css";
 import { API, obtenirJSON } from "./api/client.js";
 import * as uiCarte from "./ui/carte.js";
 import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
+import { creerPanier } from "./metier/panier.js";
 
 let plats = [];
 const stocks = new Map(); // id → quantité
-let platsRecherche = null; // les plats trouvés (null = pas de recherche)
+let platsRecherche = null;
+const panier = creerPanier();
 
 function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
@@ -61,7 +63,6 @@ let controleur = null;
 uiCarte.champRecherche.addEventListener("input", async () => {
   const texte = uiCarte.champRecherche.value.trim();
 
-  // à chaque frappe, on annule la requête précédente
   if (controleur) {
     controleur.abort();
   }
@@ -83,11 +84,22 @@ uiCarte.champRecherche.addEventListener("input", async () => {
     uiCarte.effacerEtat();
     rafraichirCarte();
   } catch (erreur) {
-    // une requête annulée n'est pas une vraie erreur : on ne dit rien
     if (erreur.name !== "AbortError") {
       uiCarte.afficherErreur("La recherche a échoué.");
     }
   }
+});
+
+// Un seul écouteur sur toute la liste (délégation d'événements)
+uiCarte.liste.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-id]");
+  if (!bouton) {
+    return;
+  }
+
+  const plat = plats.find((p) => p.id === bouton.dataset.id);
+  panier.ajouter(plat);
+  console.log(panier.lignes()); // vérification provisoire
 });
 
 chargerCarte();
