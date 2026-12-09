@@ -11,7 +11,7 @@ function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
   const critere = uiCarte.selectTri.value;
 
-  const base = platsRecherche ?? plats; // résultats de la recherche, sinon toute la carte
+  const base = platsRecherche ?? plats;
   const filtres = filtrerParCategorie(base, categorie);
   const tries = trierPlats(filtres, critere);
 
@@ -56,27 +56,37 @@ async function chargerCarte() {
   }
 }
 
+let controleur = null;
+
 uiCarte.champRecherche.addEventListener("input", async () => {
   const texte = uiCarte.champRecherche.value.trim();
 
-  // Moins de 2 caractères : on remet la carte complète
+  // à chaque frappe, on annule la requête précédente
+  if (controleur) {
+    controleur.abort();
+  }
+
   if (texte.length < 2) {
     platsRecherche = null;
     rafraichirCarte();
     return;
   }
 
+  controleur = new AbortController();
+
   try {
     const url = `${API}/recherche?q=${encodeURIComponent(texte)}`;
-    const { resultats } = await obtenirJSON(url);
+    const { resultats } = await obtenirJSON(url, { signal: controleur.signal });
 
-    // Le serveur ne renvoie que { id, nom, prix } : on garde les plats complets dont l'id est trouvé
     const ids = new Set(resultats.map((resultat) => resultat.id));
     platsRecherche = plats.filter((plat) => ids.has(plat.id));
     uiCarte.effacerEtat();
     rafraichirCarte();
-  } catch {
-    uiCarte.afficherErreur("La recherche a échoué.");
+  } catch (erreur) {
+    // une requête annulée n'est pas une vraie erreur : on ne dit rien
+    if (erreur.name !== "AbortError") {
+      uiCarte.afficherErreur("La recherche a échoué.");
+    }
   }
 });
 
