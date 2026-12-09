@@ -43,3 +43,17 @@ export function filtrerParCategorie(plats, categorie) {
   }
   return plats.filter((plat) => plat.categorie === categorie);
 }
+
+export function trierPlats(plats, critere) {
+  const copie = [...plats];
+  if (critere === "prix-croissant") {
+    return copie.sort((a, b) => a.prix - b.prix);
+  }
+  if (critere === "prix-decroissant") {
+    return copie.sort((a, b) => b.prix - a.prix);
+  }
+  if (critere === "nom") {
+    return copie.sort((a, b) => a.nom.localeCompare(b.nom));
+  }
+  return copie;
+}

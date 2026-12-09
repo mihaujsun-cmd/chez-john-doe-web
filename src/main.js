@@ -1,17 +1,24 @@
 import "./style.css";
 import { API, obtenirJSON } from "./api/client.js";
-import { listerCategories, filtrerParCategorie } from "./metier/carte.js";
+import {
+  listerCategories,
+  filtrerParCategorie,
+  trierPlats,
+} from "./metier/carte.js";
 import * as uiCarte from "./ui/carte.js";
 
 let plats = [];
 
 function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
+  const critere = uiCarte.selectTri.value;
   const filtres = filtrerParCategorie(plats, categorie);
-  uiCarte.afficherPlats(filtres);
+  const tries = trierPlats(filtres, critere);
+  uiCarte.afficherPlats(tries);
 }
 
 uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
+uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 
 async function chargerCarte() {
   uiCarte.afficherChargement();
