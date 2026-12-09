@@ -36,3 +36,24 @@ export function afficherPlats(plats) {
     liste.append(li);
   }
 }
+
+export function afficherChargement() {
+  zoneEtat.classList.remove("etat--erreur");
+  zoneEtat.textContent = "Chargement...";
+}
+
+export function afficherErreur(message, reessayer) {
+  zoneEtat.classList.add("etat--erreur");
+  zoneEtat.textContent = message;
+  if (reessayer) {
+    const bouton = document.createElement("button");
+    bouton.textContent = "Réessayer";
+    bouton.addEventListener("click", reessayer);
+    zoneEtat.append(" ", bouton);
+  }
+}
+
+export function effacerEtat() {
+  zoneEtat.textContent = "";
+  zoneEtat.classList.remove("etat--erreur");
+}
