@@ -18,10 +18,16 @@ function creerElement(balise, classe, texte) {
 export function afficherPlats(plats, stocks = new Map()) {
   liste.innerHTML = "";
 
+  if (plats.length === 0) {
+    const vide = document.createElement("li");
+    vide.textContent = "Aucun plat trouvé";
+    liste.append(vide);
+    return;
+  }
+
   for (const plat of plats) {
     const { id, nom, categorie, prix } = plat;
 
-    // ?? : si le stock n'est pas dans la Map (undefined), on prend null
     const quantite = stocks.get(id) ?? null;
 
     const li = document.createElement("li");
@@ -53,15 +59,15 @@ export function afficherPlats(plats, stocks = new Map()) {
   }
 }
 
-
 export function afficherChargement() {
   zoneEtat.classList.remove("etat--erreur");
-  zoneEtat.textContent = "Chargement...";
+  zoneEtat.textContent = "Chargement…";
 }
 
 export function afficherErreur(message, reessayer) {
   zoneEtat.classList.add("etat--erreur");
   zoneEtat.textContent = message;
+
   if (reessayer) {
     const bouton = document.createElement("button");
     bouton.textContent = "Réessayer";

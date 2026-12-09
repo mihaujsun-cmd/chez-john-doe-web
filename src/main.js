@@ -5,12 +5,14 @@ import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/cart
 
 let plats = [];
 const stocks = new Map(); // id → quantité
+let platsRecherche = null; // les plats trouvés (null = pas de recherche)
 
 function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
   const critere = uiCarte.selectTri.value;
 
-  const filtres = filtrerParCategorie(plats, categorie);
+  const base = platsRecherche ?? plats; // résultats de la recherche, sinon toute la carte
+  const filtres = filtrerParCategorie(base, categorie);
   const tries = trierPlats(filtres, critere);
 
   uiCarte.afficherPlats(tries, stocks);
@@ -20,7 +22,6 @@ uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
 uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 
 async function chargerStocks() {
-  // allSettled attend toutes les requêtes, même celles qui échouent
   const resultats = await Promise.allSettled(
     plats.map((plat) => obtenirJSON(`${API}/stock/${plat.id}`)),
   );
@@ -30,7 +31,6 @@ async function chargerStocks() {
       const { platId, quantite } = resultat.value;
       stocks.set(platId, quantite);
     }
-    // si la requête a échoué : rien, le plat affichera « Stock inconnu »
   }
 
   rafraichirCarte();
@@ -45,15 +45,39 @@ async function chargerCarte() {
     uiCarte.effacerEtat();
 
     if (uiCarte.selectCategorie.options.length === 1) {
-      uiCarte.remplirCategories(listerCategories(plats)); // une seule fois
+      uiCarte.remplirCategories(listerCategories(plats));
     }
     rafraichirCarte();
-    chargerStocks(); // sans await : la carte s'affiche tout de suite
+    chargerStocks();
   } catch {
     uiCarte.afficherErreur("Impossible de charger la carte.", chargerCarte);
   } finally {
     uiCarte.champRecherche.disabled = false;
   }
 }
+
+uiCarte.champRecherche.addEventListener("input", async () => {
+  const texte = uiCarte.champRecherche.value.trim();
+
+  // Moins de 2 caractères : on remet la carte complète
+  if (texte.length < 2) {
+    platsRecherche = null;
+    rafraichirCarte();
+    return;
+  }
+
+  try {
+    const url = `${API}/recherche?q=${encodeURIComponent(texte)}`;
+    const { resultats } = await obtenirJSON(url);
+
+    // Le serveur ne renvoie que { id, nom, prix } : on garde les plats complets dont l'id est trouvé
+    const ids = new Set(resultats.map((resultat) => resultat.id));
+    platsRecherche = plats.filter((plat) => ids.has(plat.id));
+    uiCarte.effacerEtat();
+    rafraichirCarte();
+  } catch {
+    uiCarte.afficherErreur("La recherche a échoué.");
+  }
+});
 
 chargerCarte();
