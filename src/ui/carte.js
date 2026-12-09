@@ -15,27 +15,44 @@ function creerElement(balise, classe, texte) {
   return element;
 }
 
-export function afficherPlats(plats) {
+export function afficherPlats(plats, stocks = new Map()) {
   liste.innerHTML = "";
+
   for (const plat of plats) {
-    // Destructuration : on sort les propriétés du plat
     const { id, nom, categorie, prix } = plat;
+
+    // ?? : si le stock n'est pas dans la Map (undefined), on prend null
+    const quantite = stocks.get(id) ?? null;
+
     const li = document.createElement("li");
     li.className = "plat";
 
+    const stock = creerElement("span", "plat__stock", "");
     const bouton = document.createElement("button");
     bouton.textContent = "Ajouter";
-    bouton.dataset.id = id; // donne data-id="P01"
+    bouton.dataset.id = id;
+
+    if (quantite === null) {
+      stock.textContent = "Stock inconnu";
+    } else if (quantite === 0) {
+      stock.textContent = "Épuisé";
+      li.classList.add("plat--epuise");
+      bouton.disabled = true;
+    } else {
+      stock.textContent = `${quantite} disponibles`;
+    }
 
     li.append(
       creerElement("h3", "plat__nom", nom),
       creerElement("span", "plat__categorie", categorie),
       creerElement("span", "plat__prix", formaterPrix(prix)),
+      stock,
       bouton,
     );
     liste.append(li);
   }
 }
+
 
 export function afficherChargement() {
   zoneEtat.classList.remove("etat--erreur");
