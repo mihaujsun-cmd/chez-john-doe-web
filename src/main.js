@@ -1,5 +1,5 @@
 import "./style.css";
-import { API, obtenirJSON } from "./api/client.js";
+import { API, obtenirJSON, envoyerJSON } from "./api/client.js";
 import * as uiCarte from "./ui/carte.js";
 import * as uiPanier from "./ui/panier.js";
 import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
@@ -129,6 +129,32 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
   }
 
   rafraichirPanier();
+});
+
+uiPanier.formulaire.addEventListener("submit", async (evenement) => {
+  evenement.preventDefault();
+
+  const client = uiPanier.formulaire.client.value;
+  const lignes = panier
+    .lignes()
+    .map(({ id, quantite }) => ({ platId: id, quantite }));
+
+  uiPanier.boutonCommander.disabled = true;
+
+  try {
+    const commande = await envoyerJSON(`${API}/commandes`, { client, lignes });
+    uiPanier.afficherMessage(`Commande n° ${commande.id} enregistrée`, "succes");
+    panier.vider();
+    rafraichirPanier();
+    uiPanier.formulaire.reset();
+  } catch {
+    uiPanier.afficherMessage(
+      "Le restaurant ne répond pas, réessayez plus tard.",
+      "erreur",
+    );
+  } finally {
+    uiPanier.boutonCommander.disabled = false;
+  }
 });
 
 chargerCarte();

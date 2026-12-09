@@ -27,7 +27,6 @@ export function creerPanier(lignesInitiales = []) {
       return [...contenu.values()];
     },
 
-    // ecart vaut +1 ou -1. À 0, la ligne disparaît.
     changerQuantite(id, ecart) {
       const ligne = contenu.get(id);
       if (!ligne) {
@@ -57,6 +56,10 @@ export function creerPanier(lignesInitiales = []) {
         (somme, ligne) => somme + ligne.quantite,
         0,
       );
+    },
+
+    vider() {
+      contenu.clear();
     },
   };
 }

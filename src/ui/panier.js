@@ -8,7 +8,6 @@ export const formulaire = document.querySelector("#form-commande");
 export const boutonCommander = document.querySelector("#bouton-commander");
 export const zoneMessage = document.querySelector("#message-commande");
 
-// Crée un bouton du panier : action = "moins", "plus" ou "supprimer".
 function creerBouton(texte, action, id) {
   const bouton = document.createElement("button");
   bouton.className = "bouton-secondaire";
@@ -45,4 +44,10 @@ export function afficherPanier(lignes, total, nombreArticles) {
 
   zoneTotal.textContent = formaterPrix(total);
   compteur.textContent = nombreArticles;
+}
+
+// type vaut "succes" ou "erreur"
+export function afficherMessage(texte, type) {
+  zoneMessage.className = `message message--${type}`;
+  zoneMessage.textContent = texte;
 }
