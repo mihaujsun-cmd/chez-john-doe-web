@@ -1,11 +1,12 @@
 import "./style.css";
 import { API, obtenirJSON } from "./api/client.js";
 import * as uiCarte from "./ui/carte.js";
+import * as uiPanier from "./ui/panier.js";
 import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/carte.js";
 import { creerPanier } from "./metier/panier.js";
 
 let plats = [];
-const stocks = new Map(); // id → quantité
+const stocks = new Map();
 let platsRecherche = null;
 const panier = creerPanier();
 
@@ -18,6 +19,14 @@ function rafraichirCarte() {
   const tries = trierPlats(filtres, critere);
 
   uiCarte.afficherPlats(tries, stocks);
+}
+
+function rafraichirPanier() {
+  uiPanier.afficherPanier(
+    panier.lignes(),
+    panier.total(),
+    panier.nombreArticles(),
+  );
 }
 
 uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
@@ -99,7 +108,28 @@ uiCarte.liste.addEventListener("click", (evenement) => {
 
   const plat = plats.find((p) => p.id === bouton.dataset.id);
   panier.ajouter(plat);
-  console.log(panier.lignes()); // vérification provisoire
+  rafraichirPanier();
+});
+
+// Les boutons + / − / ✕ du panier (délégation avec data-action)
+uiPanier.listeLignes.addEventListener("click", (evenement) => {
+  const bouton = evenement.target.closest("button[data-action]");
+  if (!bouton) {
+    return;
+  }
+
+  const { action, id } = bouton.dataset;
+
+  if (action === "plus") {
+    panier.changerQuantite(id, 1);
+  } else if (action === "moins") {
+    panier.changerQuantite(id, -1);
+  } else if (action === "supprimer") {
+    panier.retirer(id);
+  }
+
+  rafraichirPanier();
 });
 
 chargerCarte();
+rafraichirPanier();
