@@ -8,6 +8,9 @@ export const formulaire = document.querySelector("#form-commande");
 export const boutonCommander = document.querySelector("#bouton-commander");
 export const zoneMessage = document.querySelector("#message-commande");
 
+// US-11 : afficher les lignes du panier
+//   Pour chaque ligne, ajoute son nom, sa quantité et les boutons
+//   "-", "+", "✕". Initialise les données action et id pour chaque bouton.
 function creerBouton(texte, action, id) {
   const bouton = document.createElement("button");
   bouton.className = "bouton-secondaire";
@@ -17,6 +20,9 @@ function creerBouton(texte, action, id) {
   return bouton;
 }
 
+// US-12 : afficherPanier(lignes, total, nombreArticles)
+//   Vide puis recrée les lignes du panier.
+//   Affiche le total formaté et le nombre d'articles.
 export function afficherPanier(lignes, total, nombreArticles) {
   listeLignes.innerHTML = "";
 
@@ -46,6 +52,9 @@ export function afficherPanier(lignes, total, nombreArticles) {
   compteur.textContent = nombreArticles;
 }
 
+// US-14 : afficherMessage(texte, type, details = [])
+//   type vaut "succes" ou "erreur".
+//   Ajoute les détails dans une liste si ils sont présents.
 export function afficherMessage(texte, type, details = []) {
   zoneMessage.className = `message message--${type}`;
   zoneMessage.textContent = texte;

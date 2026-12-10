@@ -6,11 +6,20 @@ import { listerCategories, filtrerParCategorie, trierPlats } from "./metier/cart
 import { creerPanier } from "./metier/panier.js";
 import { sauvegarderPanier, chargerPanier } from "./metier/stockage.js";
 
+// État de l'application
+// - plats contient les plats chargés par l'API ;
+// - stocks est une Map (id du plat -> quantité) ;
+// - platsRecherche contient les résultats de la recherche locale ;
+// - panier gère les lignes du panier côté client.
 let plats = [];
 const stocks = new Map();
 let platsRecherche = null;
 const panier = creerPanier(chargerPanier());
 
+// US-06 à US-07 : rafraîchir la carte
+//   Lit la catégorie et le tri choisis dans l'interface.
+//   Utilise les résultats de recherche quand ils sont disponibles.
+//   Filtre, trie puis affiche les plats.
 function rafraichirCarte() {
   const categorie = uiCarte.selectCategorie.value;
   const critere = uiCarte.selectTri.value;
@@ -34,6 +43,9 @@ function rafraichirPanier() {
 uiCarte.selectCategorie.addEventListener("change", rafraichirCarte);
 uiCarte.selectTri.addEventListener("change", rafraichirCarte);
 
+// US-08 : charger les stocks
+//   Pour chaque plat, appelle l'API de stock.
+//   Promise.allSettled évite qu'un stock en échec bloque les autres.
 async function chargerStocks() {
   const resultats = await Promise.allSettled(
     plats.map((plat) => obtenirJSON(`${API}/stock/${plat.id}`)),
@@ -49,6 +61,9 @@ async function chargerStocks() {
   rafraichirCarte();
 }
 
+// US-04 et US-05 : charger la carte
+//   Affiche l'état de chargement, récupère les plats et remplit les catégories.
+//   En cas d'erreur, affiche un message avec bouton "Réessayer".
 async function chargerCarte() {
   uiCarte.afficherChargement();
   uiCarte.champRecherche.disabled = true;
@@ -71,6 +86,9 @@ async function chargerCarte() {
 
 let controleur = null;
 
+// US-09 : recherche avec annulation
+//   Lance une recherche quand le texte fait au moins deux caractères.
+//   Annule la requête précédente si une nouvelle saisie arrive.
 uiCarte.champRecherche.addEventListener("input", async () => {
   const texte = uiCarte.champRecherche.value.trim();
 
@@ -101,6 +119,8 @@ uiCarte.champRecherche.addEventListener("input", async () => {
   }
 });
 
+// US-11 : ajouter un plat au panier
+//   Le clic sur un bouton "Ajouter" retrouve le plat par son identifiant.
 uiCarte.liste.addEventListener("click", (evenement) => {
   const bouton = evenement.target.closest("button[data-id]");
   if (!bouton) {
@@ -112,6 +132,8 @@ uiCarte.liste.addEventListener("click", (evenement) => {
   rafraichirPanier();
 });
 
+// US-12 : modifier les lignes du panier
+//   Les boutons plus, moins et supprimer modifient le panier.
 uiPanier.listeLignes.addEventListener("click", (evenement) => {
   const bouton = evenement.target.closest("button[data-action]");
   if (!bouton) {
@@ -131,6 +153,10 @@ uiPanier.listeLignes.addEventListener("click", (evenement) => {
   rafraichirPanier();
 });
 
+// US-14 et US-15 : envoyer la commande
+//   Empêche les doubles clics pendant l'envoi.
+//   En cas de succès, vide le panier.
+//   En cas d'erreur, affiche le message du serveur ou une erreur réseau.
 uiPanier.formulaire.addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
 

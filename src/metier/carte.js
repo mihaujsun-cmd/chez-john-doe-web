@@ -12,23 +12,6 @@ export function formaterPrix(prix) {
 //   Renvoie le tableau des catégories, sans doublon : ["plat", "entree", "boisson", "dessert"].
 //   Utilisez un Set.
 //
-// export function listerCategories(plats) { … }
-
-// US-06 : filtrerParCategorie(plats, categorie)
-//   Renvoie tous les plats si categorie vaut "toutes", sinon seulement ceux de cette catégorie.
-//   Utilisez filter.
-//
-// export function filtrerParCategorie(plats, categorie) { … }
-
-// ---------------------------------------------------------------------------
-// US-07 : trierPlats(plats, critere)
-//   critere vaut "prix-croissant", "prix-decroissant", "nom" ou "" (pas de tri).
-//   Renvoie un NOUVEAU tableau : copiez avant de trier ([...plats] ou toSorted).
-//   Pour les noms : a.nom.localeCompare(b.nom).
-//
-// export function trierPlats(plats, critere) { … }
-// Les catégories sans doublon : un Set ne garde chaque valeur qu'une fois.
-
 export function listerCategories(plats) {
   const categories = new Set();
   for (const plat of plats) {
@@ -37,12 +20,25 @@ export function listerCategories(plats) {
   return [...categories];
 }
 
+
+// US-06 : filtrerParCategorie(plats, categorie)
+//   Renvoie tous les plats si categorie vaut "toutes", sinon seulement ceux de cette catégorie.
+//   Utilisez filter.
+//
 export function filtrerParCategorie(plats, categorie) {
   if (categorie === "toutes") {
     return plats;
   }
   return plats.filter((plat) => plat.categorie === categorie);
 }
+
+
+// ---------------------------------------------------------------------------
+// US-07 : trierPlats(plats, critere)
+//   critere vaut "prix-croissant", "prix-decroissant", "nom" ou "" (pas de tri).
+//   Renvoie un NOUVEAU tableau : copiez avant de trier ([...plats] ou toSorted).
+//   Pour les noms : a.nom.localeCompare(b.nom).
+//
 
 export function trierPlats(plats, critere) {
   const copie = [...plats];
@@ -58,10 +54,3 @@ export function trierPlats(plats, critere) {
   return copie;
 }
 
-export function rechercherPlats(plats, texte) {
-  const terme = texte.trim().toLowerCase();
-  if (terme === "") {
-    return plats;
-  }
-  return plats.filter((plat) => plat.nom.toLowerCase().includes(terme));
-}
